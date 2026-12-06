@@ -47,6 +47,115 @@ class Diviflow_MM_Nav {
 	}
 
 	/**
+	 * Allowed values for each select-type mega menu setting (first = default).
+	 *
+	 * @var array
+	 */
+	const ALLOWED_CHOICES = array(
+		'width'     => array( 'container', 'fullwidth', 'custom' ),
+		'align'     => array( 'center', 'left', 'right', 'item-center', 'item-left' ),
+		'trigger'   => array( 'hover', 'click' ),
+		'animation' => array( 'fade', 'slide', 'zoom', 'none' ),
+	);
+
+	/**
+	 * Restrict a setting to its allowed values, falling back to the default.
+	 *
+	 * @param string $setting Setting key (width, align, trigger, animation).
+	 * @param mixed  $value   Raw value.
+	 * @return string
+	 */
+	public static function sanitize_choice( $setting, $value ) {
+		$allowed = self::ALLOWED_CHOICES[ $setting ];
+		$value   = sanitize_key( (string) $value );
+		return in_array( $value, $allowed, true ) ? $value : $allowed[0];
+	}
+
+	/**
+	 * Sanitize a CSS width value (e.g. 850px, 80%, 60rem, 90vw). Returns '' if invalid.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	public static function sanitize_css_width( $value ) {
+		$value = trim( sanitize_text_field( (string) $value ) );
+		if ( is_numeric( $value ) ) {
+			return absint( $value ) . 'px';
+		}
+		return preg_match( '/^\d+(\.\d+)?(px|%|em|rem|vw)$/', $value ) ? $value : '';
+	}
+
+	/**
+	 * Whether an ID refers to an existing nav menu item.
+	 *
+	 * @param int $item_id Post ID.
+	 * @return bool
+	 */
+	private function is_valid_menu_item( $item_id ) {
+		return $item_id > 0 && 'nav_menu_item' === get_post_type( $item_id );
+	}
+
+	/**
+	 * Whether an ID refers to a layout post a mega menu may use.
+	 *
+	 * @param int $layout_id Post ID.
+	 * @return bool
+	 */
+	private function is_valid_layout( $layout_id ) {
+		return $layout_id > 0 && in_array( get_post_type( $layout_id ), Diviflow_MM_Renderer::allowed_layout_post_types(), true );
+	}
+
+	/**
+	 * Whether the current user may read/write a mega menu layout post via AJAX.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	private function can_edit_mega_menu_post( $post_id ) {
+		return $post_id > 0
+			&& Diviflow_MM_CPT::POST_TYPE === get_post_type( $post_id )
+			&& current_user_can( 'edit_post', $post_id );
+	}
+
+	/**
+	 * Whether mega menus are enabled for a whole nav menu (menu-level toggle).
+	 *
+	 * Menus without a stored value are treated as enabled for backwards compatibility;
+	 * only an explicit '0' disables mega menus for the menu.
+	 *
+	 * @param int $menu_id Nav menu term ID.
+	 * @return bool
+	 */
+	public static function is_menu_id_enabled( $menu_id ) {
+		return '0' !== get_term_meta( absint( $menu_id ), self::META_PREFIX . 'menu_enabled', true );
+	}
+
+	/**
+	 * Whether the menu being rendered (from wp_nav_menu() args) has mega menus enabled.
+	 *
+	 * @param \stdClass|array|null $args wp_nav_menu() arguments.
+	 * @return bool
+	 */
+	private function is_menu_enabled( $args ) {
+		$args = (object) $args;
+		$menu = ! empty( $args->menu ) ? wp_get_nav_menu_object( $args->menu ) : false;
+
+		if ( ! $menu && ! empty( $args->theme_location ) ) {
+			$locations = get_nav_menu_locations();
+			if ( ! empty( $locations[ $args->theme_location ] ) ) {
+				$menu = wp_get_nav_menu_object( $locations[ $args->theme_location ] );
+			}
+		}
+
+		// Unknown menu (e.g. custom walker usage): don't block rendering.
+		if ( ! $menu ) {
+			return true;
+		}
+
+		return self::is_menu_id_enabled( $menu->term_id );
+	}
+
+	/**
 	 * Get the currently edited nav menu ID on nav-menus.php.
 	 *
 	 * @return int
@@ -79,7 +188,7 @@ class Diviflow_MM_Nav {
 	 */
 	public function render_menu_settings_markup() {
 		$menu_id = $this->get_current_menu_id();
-		$enabled = '1' === get_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled', true );
+		$enabled = self::is_menu_id_enabled( $menu_id );
 		?>
 		<script type="text/html" id="tmpl-diviflow-options-megamenu">
 			<div class="diviflow-options-megamenu-wrap" id="diviflow-options-megamenu">
@@ -324,14 +433,14 @@ class Diviflow_MM_Nav {
 		}
 
 		$item_id = isset( $_GET['item_id'] ) ? absint( $_GET['item_id'] ) : 0;
-		if ( ! $item_id ) {
+		if ( ! $this->is_valid_menu_item( $item_id ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Invalid item ID.', 'diviflow-mega-menu-builder' ) ) );
 		}
 
 		$layout_id    = absint( get_post_meta( $item_id, self::META_PREFIX . 'layout', true ) );
 		$layout_title = '';
 		if ( $layout_id && get_post( $layout_id ) ) {
-			$layout_title = get_the_title( $layout_id );
+			$layout_title = get_post_field( 'post_title', $layout_id );
 		}
 
 		$width = get_post_meta( $item_id, self::META_PREFIX . 'width', true );
@@ -385,17 +494,17 @@ class Diviflow_MM_Nav {
 		}
 
 		$item_id = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
-		if ( ! $item_id ) {
+		if ( ! $this->is_valid_menu_item( $item_id ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Invalid item ID.', 'diviflow-mega-menu-builder' ) ) );
 		}
 
 		$enabled      = ! empty( $_POST['enabled'] ) ? '1' : '';
 		$layout_id    = isset( $_POST['layout_id'] ) ? absint( $_POST['layout_id'] ) : 0;
-		$width        = isset( $_POST['width'] ) ? sanitize_key( $_POST['width'] ) : 'container';
-		$custom_width = isset( $_POST['custom_width'] ) ? sanitize_text_field( wp_unslash( $_POST['custom_width'] ) ) : '';
-		$align        = isset( $_POST['align'] ) ? sanitize_key( $_POST['align'] ) : 'center';
-		$trigger      = isset( $_POST['trigger'] ) ? sanitize_key( $_POST['trigger'] ) : 'hover';
-		$animation    = isset( $_POST['animation'] ) ? sanitize_key( $_POST['animation'] ) : 'fade';
+		$width        = self::sanitize_choice( 'width', isset( $_POST['width'] ) ? wp_unslash( $_POST['width'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$custom_width = self::sanitize_css_width( isset( $_POST['custom_width'] ) ? wp_unslash( $_POST['custom_width'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$align        = self::sanitize_choice( 'align', isset( $_POST['align'] ) ? wp_unslash( $_POST['align'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$trigger      = self::sanitize_choice( 'trigger', isset( $_POST['trigger'] ) ? wp_unslash( $_POST['trigger'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$animation    = self::sanitize_choice( 'animation', isset( $_POST['animation'] ) ? wp_unslash( $_POST['animation'] ) : '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$badge_text   = isset( $_POST['badge_text'] ) ? sanitize_text_field( wp_unslash( $_POST['badge_text'] ) ) : '';
 		$badge_color  = isset( $_POST['badge_color'] ) ? sanitize_hex_color( wp_unslash( $_POST['badge_color'] ) ) : '';
 		$badge_bg     = isset( $_POST['badge_bg'] ) ? sanitize_hex_color( wp_unslash( $_POST['badge_bg'] ) ) : '';
@@ -408,7 +517,7 @@ class Diviflow_MM_Nav {
 			delete_post_meta( $item_id, self::META_PREFIX . 'enabled' );
 		}
 
-		if ( $layout_id > 0 ) {
+		if ( $this->is_valid_layout( $layout_id ) ) {
 			update_post_meta( $item_id, self::META_PREFIX . 'layout', $layout_id );
 		}
 
@@ -440,13 +549,18 @@ class Diviflow_MM_Nav {
 
 		$item_id    = isset( $_POST['item_id'] ) ? absint( $_POST['item_id'] ) : 0;
 		$item_title = isset( $_POST['item_title'] ) ? sanitize_text_field( wp_unslash( $_POST['item_title'] ) ) : 'Item';
-		if ( ! $item_id ) {
+		if ( ! $this->is_valid_menu_item( $item_id ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Invalid item ID.', 'diviflow-mega-menu-builder' ) ) );
 		}
 
 		$layout_id = absint( get_post_meta( $item_id, self::META_PREFIX . 'layout', true ) );
 
-		if ( ! $layout_id || ! get_post( $layout_id ) ) {
+		if ( ! $this->is_valid_layout( $layout_id ) ) {
+			$cpt_object = get_post_type_object( Diviflow_MM_CPT::POST_TYPE );
+			if ( ! $cpt_object || ! current_user_can( $cpt_object->cap->create_posts ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Unauthorized.', 'diviflow-mega-menu-builder' ) ) );
+			}
+
 			$post_title = sprintf(
 				/* translators: %s: Menu item title */
 				esc_html__( 'Mega Menu - %s', 'diviflow-mega-menu-builder' ),
@@ -475,7 +589,9 @@ class Diviflow_MM_Nav {
 			$layout_id = $post_id;
 			update_post_meta( $item_id, self::META_PREFIX . 'layout', $layout_id );
 			update_post_meta( $item_id, self::META_PREFIX . 'enabled', '1' );
-		} else {
+		} elseif ( ! current_user_can( 'edit_post', $layout_id ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Unauthorized.', 'diviflow-mega-menu-builder' ) ) );
+		} elseif ( Diviflow_MM_CPT::POST_TYPE === get_post_type( $layout_id ) ) {
 			update_post_meta( $layout_id, '_et_pb_use_builder', 'on' );
 			update_post_meta( $layout_id, '_wp_page_template', 'page-template-blank.php' );
 			$existing_post = get_post( $layout_id );
@@ -491,7 +607,7 @@ class Diviflow_MM_Nav {
 
 		$builder_url = add_query_arg(
 			array(
-				'post_type' => Diviflow_MM_CPT::POST_TYPE,
+				'post_type' => get_post_type( $layout_id ),
 				'p'         => $layout_id,
 				'et_fb'     => '1',
 				'PageSpeed' => 'off',
@@ -502,7 +618,7 @@ class Diviflow_MM_Nav {
 		wp_send_json_success(
 			array(
 				'layout_id'    => $layout_id,
-				'layout_title' => get_the_title( $layout_id ),
+				'layout_title' => get_post_field( 'post_title', $layout_id ),
 				'builder_url'  => $builder_url,
 			)
 		);
@@ -523,9 +639,11 @@ class Diviflow_MM_Nav {
 		$menu_id = isset( $_POST['menu_id'] ) ? absint( $_POST['menu_id'] ) : 0;
 		$enabled = ! empty( $_POST['enabled'] ) ? '1' : '0';
 
-		if ( $menu_id > 0 ) {
-			update_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled', $enabled );
+		if ( ! $menu_id || ! is_nav_menu( $menu_id ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Invalid menu ID.', 'diviflow-mega-menu-builder' ) ) );
 		}
+
+		update_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled', $enabled );
 
 		wp_send_json_success( array( 'enabled' => $enabled ) );
 	}
@@ -543,7 +661,7 @@ class Diviflow_MM_Nav {
 		}
 
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
-		$post    = get_post( $post_id );
+		$post    = $this->can_edit_mega_menu_post( $post_id ) ? get_post( $post_id ) : null;
 
 		if ( ! $post ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Post not found.', 'diviflow-mega-menu-builder' ) ) );
@@ -576,10 +694,11 @@ class Diviflow_MM_Nav {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$content = isset( $_POST['content'] ) ? wp_unslash( $_POST['content'] ) : '';
 
-		if ( ! $post_id || ! get_post( $post_id ) ) {
+		if ( ! $this->can_edit_mega_menu_post( $post_id ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Invalid post ID.', 'diviflow-mega-menu-builder' ) ) );
 		}
 
+		// wp_update_post() runs content through kses for users without unfiltered_html.
 		$result = wp_update_post(
 			array(
 				'ID'           => $post_id,
@@ -589,7 +708,9 @@ class Diviflow_MM_Nav {
 
 		if ( isset( $_POST['template'] ) ) {
 			$template = sanitize_text_field( wp_unslash( $_POST['template'] ) );
-			update_post_meta( $post_id, '_wp_page_template', $template );
+			if ( in_array( $template, array( 'default', 'page-template-blank.php' ), true ) ) {
+				update_post_meta( $post_id, '_wp_page_template', $template );
+			}
 		}
 
 		if ( is_wp_error( $result ) ) {
@@ -616,7 +737,7 @@ class Diviflow_MM_Nav {
 			update_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled', '1' );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
 		} elseif ( isset( $_POST['action'] ) && 'update' === $_POST['action'] ) {
-			delete_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled' );
+			update_term_meta( $menu_id, self::META_PREFIX . 'menu_enabled', '0' );
 		}
 	}
 
@@ -631,27 +752,27 @@ class Diviflow_MM_Nav {
 
 		if ( $is_divi_5 ) {
 			$col1_html = '<div class="df-mega-col">'
-				. '<h4 style="color:#0284c7;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#e0f2fe;color:#0284c7;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">🖥️</span> POS Hardware</h4>'
+				. '<h4 style="color:#0284c7;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#e0f2fe;color:#0284c7;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">🧭</span> Products</h4>'
 				. '<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">All-in-One Kassa Systemen</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Draadloze Betaalterminals</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Zelfservice Bestelzuilen</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Thermische Ticketprinters</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Featured Product</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">New Arrivals</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Best Sellers</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">All Products</a></li>'
 				. '</ul></div>';
 
 			$col2_html = '<div class="df-mega-col">'
-				. '<h4 style="color:#7e3af2;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#f3e8ff;color:#7e3af2;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">⚡</span> POS Software</h4>'
+				. '<h4 style="color:#7e3af2;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#f3e8ff;color:#7e3af2;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">⚡</span> Resources</h4>'
 				. '<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Cloud Kassa &amp; Backoffice</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Horeca &amp; FoodApp Integratie</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Real-time Stockbeheer</a></li>'
-				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Rapportage &amp; Statistieken</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Documentation</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Tutorials &amp; Guides</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Blog</a></li>'
+				. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Support Center</a></li>'
 				. '</ul></div>';
 
 			$col3_html = '<div class="df-mega-col" style="background:#0284c7;padding:24px 20px;border-radius:12px;color:#fff;">'
-				. '<h4 style="color:#fff;font-size:18px;font-weight:700;margin:0 0 10px 0;">Vraag een Vrijblijvende Offerte</h4>'
-				. '<p style="font-size:13px;line-height:1.6;color:#e0f2fe;margin-bottom:16px;">Ontdek hoe onze betrouwbare kassa-oplossingen uw zaak efficiënter en winstgevender maken.</p>'
-				. '<a href="#" style="display:inline-block;padding:10px 20px;background:#ffffff;color:#0284c7;font-weight:700;font-size:14px;border-radius:6px;text-decoration:none;">Direct Offerte Aanvragen &rarr;</a>'
+				. '<h4 style="color:#fff;font-size:18px;font-weight:700;margin:0 0 10px 0;">Ready to Get Started?</h4>'
+				. '<p style="font-size:13px;line-height:1.6;color:#e0f2fe;margin-bottom:16px;">Replace this text with a short call to action. Edit this layout in the Divi Builder to design your mega menu.</p>'
+				. '<a href="#" style="display:inline-block;padding:10px 20px;background:#ffffff;color:#0284c7;font-weight:700;font-size:14px;border-radius:6px;text-decoration:none;">Contact Us &rarr;</a>'
 				. '</div>';
 
 			$version = defined( 'ET_BUILDER_PRODUCT_VERSION' ) ? ET_BUILDER_PRODUCT_VERSION : '5.4.1';
@@ -817,30 +938,30 @@ class Diviflow_MM_Nav {
 			. '[et_pb_column type="1_3" _builder_version="4.25.1" _module_preset="default"]'
 			. '[et_pb_text _builder_version="4.25.1" _module_preset="default"]'
 			. '<div class="df-mega-col">'
-			. '<h4 style="color:#0284c7;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#e0f2fe;color:#0284c7;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">🖥️</span> POS Hardware</h4>'
+			. '<h4 style="color:#0284c7;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#e0f2fe;color:#0284c7;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">🧭</span> Products</h4>'
 			. '<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">All-in-One Kassa Systemen</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Draadloze Betaalterminals</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Zelfservice Bestelzuilen</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Thermische Ticketprinters</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Featured Product</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">New Arrivals</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Best Sellers</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">All Products</a></li>'
 			. '</ul></div>'
 			. '[/et_pb_text]'
 			. '[/et_pb_column]'
 			. '[et_pb_column type="1_3" _builder_version="4.25.1" _module_preset="default"]'
 			. '[et_pb_text _builder_version="4.25.1" _module_preset="default"]'
 			. '<div class="df-mega-col">'
-			. '<h4 style="color:#7e3af2;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#f3e8ff;color:#7e3af2;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">⚡</span> POS Software</h4>'
+			. '<h4 style="color:#7e3af2;font-size:16px;font-weight:700;margin:0 0 14px 0;display:flex;align-items:center;gap:8px;"><span style="background:#f3e8ff;color:#7e3af2;width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">⚡</span> Resources</h4>'
 			. '<ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;">'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Cloud Kassa &amp; Backoffice</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Horeca &amp; FoodApp Integratie</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Real-time Stockbeheer</a></li>'
-			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Rapportage &amp; Statistieken</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Documentation</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Tutorials &amp; Guides</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Blog</a></li>'
+			. '<li><a href="#" style="color:#334155;text-decoration:none;font-size:14px;font-weight:500;display:block;padding:8px 12px;border-radius:6px;transition:all 0.2s;background:#f8fafc;">Support Center</a></li>'
 			. '</ul></div>'
 			. '[/et_pb_text]'
 			. '[/et_pb_column]'
 			. '[et_pb_column type="1_3" _builder_version="4.25.1" _module_preset="default"]'
-			. '[et_pb_cta title="Vraag een Vrijblijvende Offerte" button_url="#" button_text="Direct Offerte Aanvragen" _builder_version="4.25.1" _module_preset="default" background_color="#0284c7" border_radii="on|12px|12px|12px|12px" custom_padding="24px|20px|24px|20px|false|false"]'
-			. '<p style="font-size:13px;line-height:1.6;color:#e0f2fe;margin-bottom:16px;">Ontdek hoe onze betrouwbare kassa-oplossingen uw zaak effici\xC3\xABnter en winstgevender maken.</p>'
+			. '[et_pb_cta title="Ready to Get Started?" button_url="#" button_text="Contact Us" _builder_version="4.25.1" _module_preset="default" background_color="#0284c7" border_radii="on|12px|12px|12px|12px" custom_padding="24px|20px|24px|20px|false|false"]'
+			. '<p style="font-size:13px;line-height:1.6;color:#e0f2fe;margin-bottom:16px;">Replace this text with a short call to action. Edit this layout in the Divi Builder to design your mega menu.</p>'
 			. '[/et_pb_cta]'
 			. '[/et_pb_column]'
 			. '[/et_pb_row]'
@@ -1020,7 +1141,7 @@ class Diviflow_MM_Nav {
 
 		if ( isset( $_POST['diviflow_mm_layout'][ $menu_item_db_id ] ) ) {
 			$layout_id = absint( $_POST['diviflow_mm_layout'][ $menu_item_db_id ] );
-			if ( $layout_id > 0 ) {
+			if ( $this->is_valid_layout( $layout_id ) ) {
 				update_post_meta( $menu_item_db_id, self::META_PREFIX . 'layout', $layout_id );
 			}
 		}
@@ -1041,8 +1162,9 @@ class Diviflow_MM_Nav {
 			return $classes;
 		}
 
-		$enabled = get_post_meta( $menu_item->ID, self::META_PREFIX . 'enabled', true );
-		if ( '1' === $enabled ) {
+		$enabled   = get_post_meta( $menu_item->ID, self::META_PREFIX . 'enabled', true );
+		$layout_id = absint( get_post_meta( $menu_item->ID, self::META_PREFIX . 'layout', true ) );
+		if ( '1' === $enabled && $layout_id && $this->is_menu_enabled( $args ) ) {
 			$classes[] = 'df-mega-menu-item';
 			$classes[] = 'menu-item-has-children';
 
@@ -1128,17 +1250,17 @@ class Diviflow_MM_Nav {
 		$enabled   = get_post_meta( $item->ID, self::META_PREFIX . 'enabled', true );
 		$layout_id = absint( get_post_meta( $item->ID, self::META_PREFIX . 'layout', true ) );
 
-		if ( '1' !== $enabled || empty( $layout_id ) ) {
+		if ( '1' !== $enabled || empty( $layout_id ) || ! $this->is_menu_enabled( $args ) ) {
 			return $item_output;
 		}
 
 		Diviflow_MM_Assets::enqueue_frontend();
 
-		$width        = get_post_meta( $item->ID, self::META_PREFIX . 'width', true );
-		$custom_width = get_post_meta( $item->ID, self::META_PREFIX . 'custom_width', true );
-		$align        = get_post_meta( $item->ID, self::META_PREFIX . 'align', true );
-		$trigger      = get_post_meta( $item->ID, self::META_PREFIX . 'trigger', true );
-		$animation    = get_post_meta( $item->ID, self::META_PREFIX . 'animation', true );
+		$width        = self::sanitize_choice( 'width', get_post_meta( $item->ID, self::META_PREFIX . 'width', true ) );
+		$custom_width = self::sanitize_css_width( get_post_meta( $item->ID, self::META_PREFIX . 'custom_width', true ) );
+		$align        = self::sanitize_choice( 'align', get_post_meta( $item->ID, self::META_PREFIX . 'align', true ) );
+		$trigger      = self::sanitize_choice( 'trigger', get_post_meta( $item->ID, self::META_PREFIX . 'trigger', true ) );
+		$animation    = self::sanitize_choice( 'animation', get_post_meta( $item->ID, self::META_PREFIX . 'animation', true ) );
 
 		$attrs = array(
 			'class'           => 'df-mega-menu-wrapper df-width-' . sanitize_html_class( $width ) . ' df-align-' . sanitize_html_class( $align ) . ' df-anim-' . sanitize_html_class( $animation ),

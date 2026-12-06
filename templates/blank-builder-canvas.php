@@ -35,6 +35,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	</style>
 </head>
 <body <?php body_class( 'df-mega-menu-builder-canvas et_divi_theme et_pb_pagebuilder_layout' ); ?>>
+	<?php wp_body_open(); ?>
 	<div id="page-container">
 		<div id="main-content">
 			<div class="entry-content">

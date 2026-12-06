@@ -460,7 +460,7 @@ class Diviflow_MM_Module extends ET_Builder_Module {
 				'label'           => esc_html__( 'Button Text', 'diviflow-mega-menu-builder' ),
 				'type'            => 'text',
 				'option_category' => 'basic_option',
-				'default'         => esc_html__( 'Offerte', 'diviflow-mega-menu-builder' ),
+				'default'         => esc_html__( 'Get a Quote', 'diviflow-mega-menu-builder' ),
 				'show_if'         => array(
 					'show_cta_button' => 'on',
 				),
@@ -740,7 +740,7 @@ class Diviflow_MM_Module extends ET_Builder_Module {
 		$mega_default_width = ! empty( $this->props['mega_default_width'] ) ? sanitize_key( $this->props['mega_default_width'] ) : 'container';
 		$dropdown_animation = ! empty( $this->props['dropdown_animation'] ) ? sanitize_key( $this->props['dropdown_animation'] ) : 'fade';
 		$show_cta_button    = ! empty( $this->props['show_cta_button'] ) && 'on' === $this->props['show_cta_button'];
-		$cta_text           = ! empty( $this->props['cta_text'] ) ? sanitize_text_field( $this->props['cta_text'] ) : esc_html__( 'Offerte', 'diviflow-mega-menu-builder' );
+		$cta_text           = ! empty( $this->props['cta_text'] ) ? sanitize_text_field( $this->props['cta_text'] ) : esc_html__( 'Get a Quote', 'diviflow-mega-menu-builder' );
 		$cta_url            = ! empty( $this->props['cta_url'] ) ? esc_url_raw( $this->props['cta_url'] ) : '#';
 		$cta_target         = ! empty( $this->props['cta_target'] ) ? sanitize_key( $this->props['cta_target'] ) : '_self';
 		$show_search_icon   = ! empty( $this->props['show_search_icon'] ) && 'on' === $this->props['show_search_icon'];

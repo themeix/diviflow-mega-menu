@@ -1055,7 +1055,7 @@ ul.sub-menu li a,
 }
 
 /* ==========================================================================
-   Off-Canvas Mobile Drawer Navigation (WPOS Style)
+   Off-Canvas Mobile Drawer Navigation 
    ========================================================================== */
 
 /* Drawer Overlay Backdrop */
@@ -1719,7 +1719,7 @@ body.admin-bar .df-mobile-drawer.df-drawer-fullwidth {
 }
 
 /* ==========================================================================
-   WPOS Custom Header & Mega Menu Grid Styles
+   Custom Header & Mega Menu Grid Styles
    ========================================================================== */
 @media (min-width: 981px) {
 	.df-mega-menu-wrapper:has(.df-wpos-mega-grid),
@@ -2143,7 +2143,7 @@ body.admin-bar .df-mobile-drawer.df-drawer-fullwidth {
 	transform: translateX(4px) !important;
 }
 
-/* Offerte Button in Header */
+/* CTA Button in Header */
 .df-main-header .et_pb_button {
 	background: #2ea3f2 !important;
 	background: linear-gradient(135deg, #2ea3f2 0%, #1d8cd8 100%) !important;
@@ -2233,7 +2233,7 @@ body.admin-bar .df-mobile-drawer.df-drawer-fullwidth {
 		display: block !important;
 	}
 
-	/* Column 3: Offerte Button on mobile (placed beside hamburger) */
+	/* Column 3: CTA Button on mobile (placed beside hamburger) */
 	.et-l--header .et_pb_row--with-menu > .et_pb_column:last-child,
 	.df-main-header .et_pb_row--with-menu > .et_pb_column:last-child {
 		order: 2 !important;

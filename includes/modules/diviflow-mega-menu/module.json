@@ -371,7 +371,7 @@
               "priority": 20,
               "render": true,
               "label": "Button Text",
-              "description": "The text label shown inside the CTA button (e.g. Offerte).",
+              "description": "The text label shown inside the CTA button (e.g. Get a Quote).",
               "component": {
                 "name": "divi/text",
                 "type": "field"

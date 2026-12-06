@@ -185,14 +185,14 @@
 						if (d.layouts.df_mega_menu && Object.keys(d.layouts.df_mega_menu).length) {
 							var $grp1 = $('<optgroup label="Diviflow Mega Menus"></optgroup>');
 							$.each(d.layouts.df_mega_menu, function (id, title) {
-								$grp1.append('<option value="' + id + '">' + title + '</option>');
+								$grp1.append($('<option></option>').val(id).text(title));
 							});
 							$select.append($grp1);
 						}
 						if (d.layouts.et_pb_layout && Object.keys(d.layouts.et_pb_layout).length) {
 							var $grp2 = $('<optgroup label="Divi Library Layouts"></optgroup>');
 							$.each(d.layouts.et_pb_layout, function (id, title) {
-								$grp2.append('<option value="' + id + '">' + title + '</option>');
+								$grp2.append($('<option></option>').val(id).text(title));
 							});
 							$select.append($grp2);
 						}
@@ -326,8 +326,9 @@
 					// Update layout dropdown and enable switch in parent modal
 					if (res.data.layout_id) {
 						var $sel = $('#df-item-layout-select');
-						if (!$sel.find('option[value="' + res.data.layout_id + '"]').length) {
-							$sel.append('<option value="' + res.data.layout_id + '">' + res.data.layout_title + '</option>');
+						var layoutId = parseInt(res.data.layout_id, 10);
+						if (!$sel.find('option[value="' + layoutId + '"]').length) {
+							$sel.append($('<option></option>').val(layoutId).text(res.data.layout_title || ('#' + layoutId)));
 						}
 						$sel.val(res.data.layout_id);
 					}

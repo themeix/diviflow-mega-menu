@@ -65,7 +65,7 @@ class Diviflow_MM_Module_D5 {
 		$show_cta_val   = $attrs['cta']['advanced']['showCta']['desktop']['value'] ?? $attrs['show_cta'] ?? 'on';
 		$show_cta       = 'off' !== $show_cta_val && false !== $show_cta_val;
 
-		$cta_text       = $attrs['cta']['advanced']['ctaText']['desktop']['value'] ?? $attrs['cta_text'] ?? 'Offerte';
+		$cta_text       = $attrs['cta']['advanced']['ctaText']['desktop']['value'] ?? $attrs['cta_text'] ?? 'Get a Quote';
 		$cta_url        = $attrs['cta']['advanced']['ctaUrl']['desktop']['value'] ?? $attrs['cta_url'] ?? '#';
 		$cta_target_val = $attrs['cta']['advanced']['ctaTarget']['desktop']['value'] ?? $attrs['cta_target'] ?? 'off';
 		$cta_target     = ( 'on' === $cta_target_val || '_blank' === $cta_target_val ) ? '_blank' : '_self';
@@ -86,7 +86,7 @@ class Diviflow_MM_Module_D5 {
 
 		$show_logo_val  = $attrs['logo']['advanced']['showLogo']['desktop']['value'] ?? 'on';
 		$logo_type      = $attrs['logo']['advanced']['logoType']['desktop']['value'] ?? 'text';
-		$logo_text      = $attrs['logo']['advanced']['logoText']['desktop']['value'] ?? 'WPOS';
+		$logo_text      = $attrs['logo']['advanced']['logoText']['desktop']['value'] ?? 'Your Brand';
 		$logo_img       = $attrs['logo']['advanced']['logoImage']['desktop']['value']['src'] ?? $attrs['logo']['advanced']['logoImage']['desktop']['value'] ?? '';
 		$logo_url       = $attrs['logo']['advanced']['logoUrl']['desktop']['value'] ?? home_url( '/' );
 		$logo_width     = $attrs['logo']['advanced']['logoWidth']['desktop']['value'] ?? '';
@@ -334,11 +334,24 @@ class Diviflow_MM_Module_D5 {
 	}
 
 	/**
-	 * Generate custom CSS string from Divi 5 css attribute.
+	 * Sanitize a block of CSS declarations entered in the module's Custom CSS fields.
 	 *
-	 * @param array  $css_attr   Attribute array for 'css'.
-	 * @param string $module_sel Primary selector class for module.
-	 * @return string CSS output.
+	 * @param mixed $css_code Raw CSS declarations.
+	 * @return string
+	 */
+	public static function sanitize_css_code( $css_code ): string {
+		// Strip markup and any '<' so user CSS can never close the <style> tag it is printed in.
+		$css_code = wp_strip_all_tags( (string) $css_code );
+		$css_code = str_replace( array( '<', '{', '}' ), '', $css_code );
+		return trim( $css_code );
+	}
+
+	/**
+	 * Build scoped custom CSS from the module's Advanced > Custom CSS fields.
+	 *
+	 * @param array  $css_attr   CSS attribute values.
+	 * @param string $module_sel Module selector.
+	 * @return string
 	 */
 	public static function generate_custom_css( $css_attr, $module_sel = '.df-mega-menu-module' ): string {
 		if ( empty( $css_attr ) || ! is_array( $css_attr ) ) {
@@ -367,7 +380,7 @@ class Diviflow_MM_Module_D5 {
 				if ( ! empty( trim( (string) $css_code ) ) ) {
 					$suffix   = $field_suffixes[ $field_key ] ?? '';
 					$selector = $module_sel . $suffix;
-					$output  .= $selector . ' { ' . trim( (string) $css_code ) . " }\n";
+					$output  .= $selector . ' { ' . self::sanitize_css_code( $css_code ) . " }\n";
 				}
 			}
 		}
@@ -380,7 +393,7 @@ class Diviflow_MM_Module_D5 {
 				if ( ! empty( trim( (string) $css_code ) ) ) {
 					$suffix     = $field_suffixes[ $field_key ] ?? '';
 					$selector   = $module_sel . $suffix;
-					$tablet_css .= $selector . ' { ' . trim( (string) $css_code ) . " }\n";
+					$tablet_css .= $selector . ' { ' . self::sanitize_css_code( $css_code ) . " }\n";
 				}
 			}
 			if ( ! empty( $tablet_css ) ) {
@@ -396,7 +409,7 @@ class Diviflow_MM_Module_D5 {
 				if ( ! empty( trim( (string) $css_code ) ) ) {
 					$suffix    = $field_suffixes[ $field_key ] ?? '';
 					$selector  = $module_sel . $suffix;
-					$phone_css .= $selector . ' { ' . trim( (string) $css_code ) . " }\n";
+					$phone_css .= $selector . ' { ' . self::sanitize_css_code( $css_code ) . " }\n";
 				}
 			}
 			if ( ! empty( $phone_css ) ) {

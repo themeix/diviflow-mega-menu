@@ -395,7 +395,7 @@
                   priority: 20,
                   render: true,
                   label: 'Button Text',
-                  description: 'Label shown inside the CTA button (e.g. Offerte).',
+                  description: 'Label shown inside the CTA button (e.g. Get a Quote).',
                   component: {
                     name: 'divi/text',
                     type: 'field'
@@ -1518,14 +1518,14 @@
         advanced: {
           showLogo: { desktop: { value: 'on' } },
           logoType: { desktop: { value: 'text' } },
-          logoText: { desktop: { value: 'WPOS' } },
+          logoText: { desktop: { value: 'Your Brand' } },
           logoUrl: { desktop: { value: '/' } }
         }
       },
       cta: {
         advanced: {
           showCta: { desktop: { value: 'on' } },
-          ctaText: { desktop: { value: 'Offerte' } },
+          ctaText: { desktop: { value: 'Get a Quote' } },
           ctaUrl: { desktop: { value: '#' } },
           ctaTarget: { desktop: { value: 'off' } },
           ctaUseIcon: { desktop: { value: 'off' } },
@@ -1645,7 +1645,7 @@
         (logoAdv.logoText &&
           logoAdv.logoText.desktop &&
           logoAdv.logoText.desktop.value) ||
-        'WPOS';
+        'Your Brand';
 
       var logoImg =
         (logoAdv.logoImage &&
@@ -1692,7 +1692,7 @@
         (ctaAdv.ctaText &&
           ctaAdv.ctaText.desktop &&
           ctaAdv.ctaText.desktop.value) ||
-        'Offerte';
+        'Get a Quote';
 
       var showCta = true;
       if (
@@ -2020,7 +2020,7 @@
                 React.createElement(
                   'span',
                   { key: 'logo-text', className: 'df-brand-text' },
-                  logoText || 'WPOS'
+                  logoText || 'Your Brand'
                 ),
                 React.createElement(
                   'span',

@@ -81,6 +81,21 @@ class Diviflow_MM_CPT {
 				'with_front' => false,
 			),
 			'capability_type'     => 'post',
+			// Same capability as the plugin's admin menu: only users who can manage menus edit mega menus.
+			'capabilities'        => array(
+				'edit_posts'             => 'edit_theme_options',
+				'edit_others_posts'      => 'edit_theme_options',
+				'edit_private_posts'     => 'edit_theme_options',
+				'edit_published_posts'   => 'edit_theme_options',
+				'publish_posts'          => 'edit_theme_options',
+				'read_private_posts'     => 'edit_theme_options',
+				'delete_posts'           => 'edit_theme_options',
+				'delete_others_posts'    => 'edit_theme_options',
+				'delete_private_posts'   => 'edit_theme_options',
+				'delete_published_posts' => 'edit_theme_options',
+				'create_posts'           => 'edit_theme_options',
+			),
+			'map_meta_cap'        => true,
 			'has_archive'         => false,
 			'hierarchical'        => false,
 			'menu_position'       => 28,
@@ -167,7 +182,7 @@ class Diviflow_MM_CPT {
 		}
 		$divi_blank = get_template_directory() . '/page-template-blank.php';
 		if ( file_exists( $divi_blank ) ) {
-			$post_templates['page-template-blank.php'] = esc_html__( 'Blank Page', 'Divi' );
+			$post_templates['page-template-blank.php'] = esc_html__( 'Blank Page', 'diviflow-mega-menu-builder' );
 		}
 		return $post_templates;
 	}
@@ -327,8 +342,8 @@ class Diviflow_MM_CPT {
 
 		// Global Robots Meta & HTTP headers (noindex, nofollow, noarchive).
 		add_filter( 'wp_robots', array( $this, 'filter_wp_robots' ) );
-		add_action( 'send_headers', array( $this, 'send_noindex_headers' ) );
-		add_action( 'wp_head', array( $this, 'output_noindex_meta' ), 1 );
+		// template_redirect runs after the main query, so is_singular() is reliable here (unlike send_headers).
+		add_action( 'template_redirect', array( $this, 'send_noindex_headers' ) );
 	}
 
 	/**
@@ -503,19 +518,11 @@ class Diviflow_MM_CPT {
 	 * @return void
 	 */
 	public function send_noindex_headers() {
+		if ( headers_sent() ) {
+			return;
+		}
 		if ( is_singular( self::POST_TYPE ) || get_query_var( 'post_type' ) === self::POST_TYPE ) {
 			header( 'X-Robots-Tag: noindex, nofollow, noarchive', true );
-		}
-	}
-
-	/**
-	 * Fallback meta robots tag in wp_head.
-	 *
-	 * @return void
-	 */
-	public function output_noindex_meta() {
-		if ( is_singular( self::POST_TYPE ) || get_query_var( 'post_type' ) === self::POST_TYPE ) {
-			echo '<meta name="robots" content="noindex, nofollow, noarchive" />' . "\n";
 		}
 	}
 }
