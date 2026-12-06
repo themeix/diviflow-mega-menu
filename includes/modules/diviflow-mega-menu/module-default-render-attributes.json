@@ -1,0 +1,49 @@
+{
+  "menu": {
+    "advanced": {
+      "menuId": {
+        "desktop": {
+          "value": "0"
+        }
+      }
+    }
+  },
+  "cta": {
+    "advanced": {
+      "showCta": {
+        "desktop": {
+          "value": "on"
+        }
+      },
+      "ctaText": {
+        "desktop": {
+          "value": "Offerte"
+        }
+      },
+      "ctaUrl": {
+        "desktop": {
+          "value": "#"
+        }
+      },
+      "ctaTarget": {
+        "desktop": {
+          "value": "off"
+        }
+      }
+    }
+  },
+  "drawer": {
+    "advanced": {
+      "drawerTitle": {
+        "desktop": {
+          "value": "Menu"
+        }
+      },
+      "drawerPosition": {
+        "desktop": {
+          "value": "right"
+        }
+      }
+    }
+  }
+}

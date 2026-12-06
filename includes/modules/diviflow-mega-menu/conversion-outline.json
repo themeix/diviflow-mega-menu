@@ -1,0 +1,40 @@
+{
+  "advanced": {
+    "admin_label": "module.meta.adminLabel",
+    "animation": "module.decoration.animation",
+    "background": "module.decoration.background",
+    "disabled_on": "module.decoration.disabledOn",
+    "margin_padding": "module.decoration.spacing",
+    "max_width": "module.decoration.sizing",
+    "module": "module.advanced.htmlAttributes",
+    "position_fields": "module.decoration.position",
+    "scroll": "module.decoration.scroll",
+    "sticky": "module.decoration.sticky",
+    "text": "module.advanced.text",
+    "transform": "module.decoration.transform",
+    "transition": "module.decoration.transition",
+    "z_index": "module.decoration.zIndex",
+    "borders": {
+      "default": "module.decoration.border"
+    },
+    "box_shadow": {
+      "default": "module.decoration.boxShadow"
+    },
+    "filters": {
+      "default": "module.decoration.filters"
+    },
+    "fonts": {
+      "default": "module.decoration.font",
+      "menu": "menu.decoration.font"
+    }
+  },
+  "module": {
+    "menu_id": "menu.advanced.menuId.*",
+    "show_cta": "cta.advanced.showCta.*",
+    "cta_text": "cta.advanced.ctaText.*",
+    "cta_url": "cta.advanced.ctaUrl.*",
+    "cta_target": "cta.advanced.ctaTarget.*",
+    "drawer_title": "drawer.advanced.drawerTitle.*",
+    "drawer_position": "drawer.advanced.drawerPosition.*"
+  }
+}
