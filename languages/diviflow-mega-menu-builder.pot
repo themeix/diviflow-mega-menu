@@ -1,0 +1,14 @@
+# Copyright (C) 2026 Diviflow
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Diviflow - Mega Menu Builder for Divi 1.0.0\n"
+"Report-Msgid-Bugs-To: https://diviflow.com/support\n"
+"POT-Creation-Date: 2026-10-17 11:30:00+00:00\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2026-YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"X-Generator: Diviflow\n"

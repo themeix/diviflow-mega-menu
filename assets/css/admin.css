@@ -1,0 +1,587 @@
+/**
+ * Admin stylesheet for Diviflow Mega Menu Builder.
+ *
+ * @package Diviflow_Mega_Menu_Builder
+ */
+
+/* 1. Menu Item Trigger Button in nav-menus.php */
+#menu-to-edit li.menu-item:not(.menu-item-depth-0) .diviflow-menu-trigger,
+#menu-to-edit li.menu-item:not(.menu-item-depth-0) .diviflow-mm-item-settings {
+	display: none !important;
+}
+
+#menu-to-edit .menu-item-depth-0 .menu-item-handle .item-title {
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 8px !important;
+	flex-wrap: wrap !important;
+}
+
+.diviflow-menu-trigger {
+	margin: 0 !important;
+	vertical-align: middle !important;
+	background: #7e3af2 !important;
+	color: #ffffff !important;
+	border: 1px solid #6c2bd9 !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	padding: 0 9px !important;
+	height: 22px !important;
+	line-height: 20px !important;
+	border-radius: 4px !important;
+	cursor: pointer !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 4px !important;
+	transition: all 0.15s ease !important;
+	box-shadow: 0 1px 2px rgba(126, 58, 242, 0.25) !important;
+	white-space: nowrap !important;
+}
+
+.diviflow-menu-trigger:hover,
+.diviflow-menu-trigger:focus {
+	background: #6c2bd9 !important;
+	border-color: #581c87 !important;
+	color: #ffffff !important;
+	transform: translateY(-1px);
+	box-shadow: 0 2px 4px rgba(126, 58, 242, 0.35) !important;
+}
+
+.diviflow-menu-trigger.df-is-active {
+	background: #0284c7 !important;
+	border-color: #0369a1 !important;
+	box-shadow: 0 1px 2px rgba(2, 132, 199, 0.25) !important;
+}
+
+.diviflow-menu-trigger.df-is-active:hover {
+	background: #0369a1 !important;
+	border-color: #075985 !important;
+}
+
+.diviflow-menu-trigger.df-is-active::after {
+	content: '';
+	width: 6px;
+	height: 6px;
+	background: #4ade80;
+	border-radius: 50%;
+	display: inline-block;
+	margin-left: 2px;
+	box-shadow: 0 0 4px #4ade80;
+}
+
+.diviflow-menu-trigger .dashicons {
+	font-size: 13px;
+	width: 13px;
+	height: 13px;
+	line-height: 13px;
+}
+
+/* 2. Menu-Level Setting Fieldset */
+.diviflow-options-megamenu {
+	background: #fdf4ff;
+	border: 1px solid #e9d5ff !important;
+	border-radius: 8px;
+	padding: 16px 20px;
+	margin: 15px 0 20px 0;
+}
+
+.diviflow-options-megamenu legend {
+	font-size: 14px;
+	font-weight: 700;
+	color: #6b21a8;
+	padding: 0 6px;
+}
+
+/* 3. Modal Backdrop & Box */
+.df-modal-backdrop {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(15, 23, 42, 0.65);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	z-index: 100010;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.df-modal-box {
+	background: #ffffff;
+	border-radius: 12px;
+	width: 90%;
+	max-width: 620px;
+	box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	max-height: 88vh;
+	animation: dfModalFadeIn 0.2s ease-out;
+}
+
+@keyframes dfModalFadeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.96) translateY(10px);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+/* Modal Header */
+.df-modal-header {
+	padding: 16px 22px;
+	background: #1e1b4b;
+	color: #ffffff;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.df-modal-header-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.df-modal-badge-icon {
+	width: 32px;
+	height: 32px;
+	background: rgba(255, 255, 255, 0.15);
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.df-modal-header h3 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+	color: #ffffff;
+}
+
+.df-modal-header h3 span {
+	color: #c084fc;
+}
+
+.df-modal-close {
+	background: transparent;
+	border: none;
+	color: #94a3b8;
+	font-size: 26px;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0 4px;
+	transition: color 0.15s ease;
+}
+
+.df-modal-close:hover {
+	color: #ffffff;
+}
+
+/* Modal Nav Tabs */
+.df-modal-nav {
+	display: flex;
+	border-bottom: 1px solid #e2e8f0;
+	background: #f8fafc;
+	padding: 0 16px;
+}
+
+.df-tab-btn {
+	background: transparent;
+	border: none;
+	border-bottom: 2px solid transparent;
+	padding: 12px 16px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #64748b;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	transition: all 0.15s ease;
+}
+
+.df-tab-btn:hover {
+	color: #7e3af2;
+}
+
+.df-tab-btn.active {
+	color: #7e3af2;
+	border-bottom-color: #7e3af2;
+	background: #ffffff;
+}
+
+/* Modal Body */
+.df-modal-body {
+	padding: 22px;
+	overflow-y: auto;
+	flex: 1;
+}
+
+.df-tab-panel {
+	display: none;
+}
+
+.df-tab-panel.active {
+	display: block;
+}
+
+/* Setting Card */
+.df-setting-card {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	margin-bottom: 16px;
+}
+
+.df-card-text strong {
+	display: block;
+	font-size: 14px;
+	color: #1e293b;
+	margin-bottom: 2px;
+}
+
+.df-card-text span {
+	font-size: 12px;
+	color: #64748b;
+}
+
+/* Switch */
+.df-switch {
+	position: relative;
+	display: inline-block;
+	width: 48px;
+	height: 26px;
+	flex-shrink: 0;
+}
+
+.df-switch input {
+	opacity: 0;
+	width: 0;
+	height: 0;
+}
+
+.df-slider {
+	position: absolute;
+	cursor: pointer;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background-color: #cbd5e1;
+	transition: 0.3s;
+	border-radius: 26px;
+}
+
+.df-slider:before {
+	position: absolute;
+	content: "";
+	height: 20px;
+	width: 20px;
+	left: 3px;
+	bottom: 3px;
+	background-color: white;
+	transition: 0.3s;
+	border-radius: 50%;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.df-switch input:checked + .df-slider {
+	background-color: #7e3af2;
+}
+
+.df-switch input:checked + .df-slider:before {
+	transform: translateX(22px);
+}
+
+/* Builder Card & Button */
+.df-builder-card {
+	padding: 18px;
+	background: #faf5ff;
+	border: 1px solid #e9d5ff;
+	border-radius: 8px;
+}
+
+.df-divi-btn {
+	width: 100%;
+	background: linear-gradient(135deg, #7e3af2 0%, #a855f7 50%, #6366f1 100%);
+	color: #ffffff;
+	border: none;
+	border-radius: 8px;
+	padding: 14px 20px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-shadow: 0 4px 12px rgba(126, 58, 242, 0.35);
+	transition: all 0.2s ease;
+}
+
+.df-divi-btn:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 16px rgba(126, 58, 242, 0.45);
+}
+
+.df-divi-icon {
+	display: flex;
+	align-items: center;
+}
+
+.df-divi-btn-label {
+	flex: 1;
+	text-align: left;
+	margin-left: 12px;
+}
+
+.df-builder-hint {
+	font-size: 12px;
+	color: #6b21a8;
+	margin: 10px 0 14px 0;
+	line-height: 1.4;
+}
+
+.df-layout-selector-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-top: 12px;
+	border-top: 1px dashed #d8b4fe;
+}
+
+.df-layout-selector-row label {
+	font-size: 12px;
+	color: #4c1d95;
+	white-space: nowrap;
+}
+
+/* Form Groups */
+.df-form-group {
+	margin-bottom: 16px;
+}
+
+.df-form-group label {
+	display: block;
+	font-size: 13px;
+	color: #1e293b;
+	margin-bottom: 6px;
+}
+
+.df-select-field,
+.df-input-text {
+	width: 100%;
+	padding: 8px 12px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	font-size: 13px;
+	background: #ffffff;
+}
+
+.df-select-field:focus,
+.df-input-text:focus {
+	border-color: #7e3af2;
+	outline: none;
+	box-shadow: 0 0 0 2px rgba(126, 58, 242, 0.2);
+}
+
+.df-radio-group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.df-radio-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: #334155;
+	cursor: pointer;
+}
+
+.df-color-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+.df-color-item label {
+	display: block;
+	font-size: 12px;
+	margin-bottom: 6px;
+}
+
+/* Modal Footer */
+.df-modal-footer {
+	padding: 14px 22px;
+	background: #f8fafc;
+	border-top: 1px solid #e2e8f0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.df-footer-status {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.df-status-success {
+	color: #16a34a;
+}
+
+.df-status-error {
+	color: #dc2626;
+}
+
+.df-footer-actions {
+	display: flex;
+	gap: 10px;
+}
+
+/* 4. Fullscreen Divi Builder Modal */
+.df-builder-modal-backdrop {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(15, 23, 42, 0.85);
+	backdrop-filter: blur(6px);
+	-webkit-backdrop-filter: blur(6px);
+	z-index: 100020;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.df-builder-modal-container {
+	width: 96vw;
+	height: 94vh;
+	background: #ffffff;
+	border-radius: 10px;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
+.df-builder-modal-header {
+	background: #18181b;
+	color: #ffffff;
+	padding: 12px 20px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	border-bottom: 1px solid #27272a;
+}
+
+.df-builder-modal-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.df-divi-pill {
+	background: linear-gradient(135deg, #7e3af2 0%, #a855f7 100%);
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.df-builder-modal-header h3 {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	color: #ffffff;
+}
+
+.df-builder-modal-header h3 span {
+	color: #c084fc;
+}
+
+.df-builder-modal-controls {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.df-builder-save-close-btn {
+	background: #7e3af2 !important;
+	border-color: #6c2bd9 !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	gap: 4px !important;
+}
+
+.df-builder-save-close-btn:hover {
+	background: #6c2bd9 !important;
+}
+
+.df-builder-modal-body {
+	flex: 1;
+	position: relative;
+	background: #f4f4f5;
+}
+
+.df-builder-modal-body iframe {
+	width: 100%;
+	height: 100%;
+	border: none;
+	display: block;
+}
+
+.df-iframe-loader {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: #f8fafc;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	z-index: 10;
+}
+
+.df-spinner-ring {
+	width: 44px;
+	height: 44px;
+	border: 4px solid #e2e8f0;
+	border-top-color: #7e3af2;
+	border-radius: 50%;
+	animation: dfSpin 0.8s linear infinite;
+	margin-bottom: 12px;
+}
+
+@keyframes dfSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.df-iframe-loader p {
+	font-size: 14px;
+	font-weight: 500;
+	color: #475569;
+	margin: 0;
+}
