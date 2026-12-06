@@ -92,8 +92,23 @@ class Diviflow_MM_Admin {
 				$divi_version = $active_theme->get( 'Version' );
 			}
 		}
-		if ( empty( $divi_version ) ) {
-			$divi_version = '5.x';
+		$divi_active = Diviflow_MM_Core::get_instance()->is_divi_active();
+		$divi_5      = function_exists( 'et_builder_d5_enabled' ) && et_builder_d5_enabled();
+		if ( ! $divi_active ) {
+			$divi_version = __( 'Not detected', 'diviflow-mega-menu-builder' );
+		} elseif ( empty( $divi_version ) ) {
+			$divi_version = __( 'Unknown', 'diviflow-mega-menu-builder' );
+		}
+
+		if ( ! $divi_active ) {
+			$status_color = '#dc2626';
+			$status_text  = __( 'Divi not active', 'diviflow-mega-menu-builder' );
+		} elseif ( $divi_5 ) {
+			$status_color = '#10b981';
+			$status_text  = __( 'Divi 5 module active', 'diviflow-mega-menu-builder' );
+		} else {
+			$status_color = '#d97706';
+			$status_text  = __( 'Divi 4 (legacy) module active', 'diviflow-mega-menu-builder' );
 		}
 		?>
 		<div class="wrap diviflow-admin-wrap" style="max-width: 1560px; margin-right: 20px;">
@@ -185,16 +200,16 @@ class Diviflow_MM_Admin {
 						<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px;">
 							<span class="dashicons dashicons-superhero" style="color: #6366f1; font-size: 20px;"></span>
 							<h3 style="margin: 0; font-size: 15px; color: #0f172a; font-weight: 600;">
-								<?php echo esc_html__( 'Divi 5 Native Engine Status', 'diviflow-mega-menu-builder' ); ?>
+								<?php echo esc_html__( 'System Status', 'diviflow-mega-menu-builder' ); ?>
 							</h3>
 						</div>
 
 						<div style="display: flex; flex-direction: column; gap: 10px;">
 							<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding-bottom: 8px; border-bottom: 1px dashed #f1f5f9;">
 								<span style="color: #64748b; font-weight: 500;"><?php echo esc_html__( 'Engine Status:', 'diviflow-mega-menu-builder' ); ?></span>
-								<span style="color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 4px;">
-									<span style="width: 7px; height: 7px; background: #10b981; border-radius: 50%; display: inline-block;"></span>
-									<?php echo esc_html__( 'Active & Ready', 'diviflow-mega-menu-builder' ); ?>
+								<span style="color: <?php echo esc_attr( $status_color ); ?>; font-weight: 600; display: flex; align-items: center; gap: 4px;">
+									<span style="width: 7px; height: 7px; background: <?php echo esc_attr( $status_color ); ?>; border-radius: 50%; display: inline-block;"></span>
+									<?php echo esc_html( $status_text ); ?>
 								</span>
 							</div>
 							<div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding-bottom: 8px; border-bottom: 1px dashed #f1f5f9;">
@@ -242,9 +257,7 @@ class Diviflow_MM_Admin {
 							<?php echo esc_html__( 'Plugin Info', 'diviflow-mega-menu-builder' ); ?>
 						</h3>
 						<p style="margin: 0 0 8px 0; font-size: 13px;"><strong><?php echo esc_html__( 'Plugin:', 'diviflow-mega-menu-builder' ); ?></strong> <?php echo esc_html__( 'Mega Menu Builder', 'diviflow-mega-menu-builder' ); ?></p>
-						<p style="margin: 0 0 8px 0; font-size: 13px;"><strong><?php echo esc_html__( 'Compatibility:', 'diviflow-mega-menu-builder' ); ?></strong> <?php echo esc_html__( 'Divi 5.x Native', 'diviflow-mega-menu-builder' ); ?></p>
-						<p style="margin: 0 0 8px 0; font-size: 13px;"><strong><?php echo esc_html__( 'Build:', 'diviflow-mega-menu-builder' ); ?></strong> <?php echo esc_html__( 'Divi 5 Modern Architecture', 'diviflow-mega-menu-builder' ); ?></p>
-						<p style="margin: 0; font-size: 13px;"><strong><?php echo esc_html__( 'Status:', 'diviflow-mega-menu-builder' ); ?></strong> <span style="color: #10b981; font-weight: bold;">● <?php echo esc_html__( 'Verified Clean (0 Errors)', 'diviflow-mega-menu-builder' ); ?></span></p>
+						<p style="margin: 0; font-size: 13px;"><strong><?php echo esc_html__( 'Compatibility:', 'diviflow-mega-menu-builder' ); ?></strong> <?php echo esc_html__( 'Divi 5 (native module), Divi 4 (legacy module)', 'diviflow-mega-menu-builder' ); ?></p>
 					</div>
 				</div>
 			</div>

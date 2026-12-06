@@ -64,6 +64,38 @@ class Diviflow_MM_Renderer {
 	}
 
 	/**
+	 * Post types that may be rendered as mega menu layouts.
+	 *
+	 * @return array
+	 */
+	public static function allowed_layout_post_types() {
+		return array( Diviflow_MM_CPT::POST_TYPE, 'et_pb_layout' );
+	}
+
+	/**
+	 * Whether a post may be rendered as a mega menu layout for the current visitor.
+	 *
+	 * Only mega menu / Divi Library posts are allowed. Published, non password-protected
+	 * layouts render for everyone; anything else only for users who can edit it
+	 * (e.g. builder previews).
+	 *
+	 * @param WP_Post $post Post object.
+	 * @return bool
+	 */
+	public static function is_renderable_layout( $post ) {
+		if ( ! $post instanceof WP_Post ) {
+			return false;
+		}
+		if ( ! in_array( $post->post_type, self::allowed_layout_post_types(), true ) ) {
+			return false;
+		}
+		if ( 'publish' === $post->post_status && empty( $post->post_password ) ) {
+			return true;
+		}
+		return current_user_can( 'edit_post', $post->ID );
+	}
+
+	/**
 	 * Render a Divi layout by Post ID.
 	 *
 	 * @param int $layout_id Post ID of the layout.
@@ -82,7 +114,7 @@ class Diviflow_MM_Renderer {
 		self::$rendering[] = $layout_id;
 
 		$post = get_post( $layout_id );
-		if ( ! $post || empty( $post->post_content ) ) {
+		if ( ! $post || empty( $post->post_content ) || ! self::is_renderable_layout( $post ) ) {
 			// Remove from recursion tracker.
 			self::$rendering = array_diff( self::$rendering, array( $layout_id ) );
 			return '';
@@ -154,11 +186,11 @@ class Diviflow_MM_Renderer {
 			return '';
 		}
 
-		$width        = sanitize_key( $args['width'] );
-		$custom_width = sanitize_text_field( $args['custom_width'] );
-		$align        = sanitize_key( $args['align'] );
-		$trigger      = sanitize_key( $args['trigger'] );
-		$animation    = sanitize_key( $args['animation'] );
+		$width        = Diviflow_MM_Nav::sanitize_choice( 'width', $args['width'] );
+		$custom_width = Diviflow_MM_Nav::sanitize_css_width( $args['custom_width'] );
+		$align        = Diviflow_MM_Nav::sanitize_choice( 'align', $args['align'] );
+		$trigger      = Diviflow_MM_Nav::sanitize_choice( 'trigger', $args['trigger'] );
+		$animation    = Diviflow_MM_Nav::sanitize_choice( 'animation', $args['animation'] );
 
 		$style_attr = '';
 		if ( 'custom' === $width && ! empty( $custom_width ) ) {
@@ -210,7 +242,7 @@ class Diviflow_MM_Renderer {
 			'mega_trigger'       => 'hover',
 			'dropdown_animation' => 'fade',
 			'show_cta_button'    => true,
-			'cta_text'           => 'Offerte',
+			'cta_text'           => 'Get a Quote',
 			'cta_url'            => '#',
 			'cta_target'         => '_self',
 			'show_search_icon'   => false,
@@ -236,7 +268,7 @@ class Diviflow_MM_Renderer {
 			'mobile_drawer_close_color'       => '',
 			'show_logo'          => 'on',
 			'logo_type'          => 'text',
-			'logo_text'          => 'WPOS',
+			'logo_text'          => 'Your Brand',
 			'logo'               => '',
 			'logo_url'           => home_url( '/' ),
 			'logo_alt'           => get_bloginfo( 'name' ),
@@ -346,7 +378,7 @@ class Diviflow_MM_Renderer {
 					$logo_img_style_attr
 				);
 			} else {
-				$brand_text = ! empty( $r['logo_text'] ) ? $r['logo_text'] : 'WPOS';
+				$brand_text = ! empty( $r['logo_text'] ) ? $r['logo_text'] : 'Your Brand';
 				$logo_html  = sprintf(
 					'<div class="df-nav-logo-wrap"%1$s>
 						<a href="%2$s" class="df-nav-logo-link df-brand-text-link" rel="home">
